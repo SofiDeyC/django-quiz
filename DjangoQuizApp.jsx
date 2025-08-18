@@ -158,6 +158,7 @@ export default function DjangoQuizApp() {
   const [startedAt, setStartedAt] = useState(null);
   const [finished, setFinished] = useState(false);
   const [showBreakdown, setShowBreakdown] = useState(false); // shows correct/incorrect per question WITHOUT revealing the right option
+  const [showImmediateFeedback, setShowImmediateFeedback] = useState(true);
 
   const filtered = useMemo(() => {
     const list = QUESTION_BANK.filter(q => activeModules.has(q.module));
@@ -319,25 +320,51 @@ export default function DjangoQuizApp() {
 
           <div className="grid gap-2">
             {q.options.map((opt, i) => {
-              const selected = answers[q.id] === i;
-              const isCorrect = i === q.answerIndex;
-              const showState = mode === 'quiz' && finished && showBreakdown;
-              const border = selected ? 'border-2 border-indigo-600' : 'border';
-              let bg = 'bg-white';
-              if (showState) {
-                if (selected && isCorrect) bg = 'bg-green-50';
-                if (selected && !isCorrect) bg = 'bg-red-50';
+            const selected = answers[q.id] === i;
+            const isCorrect = i === q.answerIndex;
+
+            // End-of-quiz breakdown (your original behavior)
+            const showEndState = mode === "quiz" && finished && showBreakdown;
+
+            // Base styles
+            let border = "border";
+            let bg = "bg-white";
+
+            // 🔹 Immediate feedback: color the selected choice right away
+            if (selected && showImmediateFeedback) {
+              border = "border-2";
+              bg = isCorrect ? "bg-green-100 border-green-500" : "bg-red-100 border-red-500";
+            }
+
+            // 🔹 If not using immediate feedback, preserve your old selected highlight
+            if (selected && !showImmediateFeedback && !showEndState) {
+              border = "border-2 border-indigo-600";
+              bg = "bg-indigo-50";
+            }
+
+            // 🔹 End-of-quiz breakdown coloring (only for the selected option)
+            if (showEndState) {
+              if (selected && isCorrect) {
+                border = "border-2 border-green-600";
+                bg = "bg-green-50";
               }
-              return (
-                <button
-                  key={i}
-                  className={`text-left px-4 py-3 rounded-xl ${border} ${bg} hover:bg-gray-50`}
-                  onClick={() => selectAnswer(q.id, i)}
-                >
-                  <span className="mr-2 font-mono text-xs">{String.fromCharCode(65 + i)}.</span> {opt}
-                </button>
-              );
-            })}
+              if (selected && !isCorrect) {
+                border = "border-2 border-red-600";
+                bg = "bg-red-50";
+              }
+            }
+
+            return (
+              <button
+                key={i}
+                className={`text-left px-4 py-3 rounded-xl ${border} ${bg} hover:bg-gray-50`}
+                onClick={() => selectAnswer(q.id, i)}
+              >
+                <span className="mr-2 font-mono text-xs">{String.fromCharCode(65 + i)}.</span> {opt}
+              </button>
+            );
+          })}
+
           </div>
 
           <div className="grid sm:grid-cols-2 gap-3 items-center">
