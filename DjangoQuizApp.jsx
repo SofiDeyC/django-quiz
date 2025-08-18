@@ -1,20 +1,5 @@
 import React, { useMemo, useState } from "react";
 
-/**
- * Django Interactive Quiz — 100 MCQs
- *
- * ✨ Features
- * - 100 hand-crafted MCQs covering the full W3Schools Django syllabus
- * - Practice mode (no answers revealed) and Quiz mode (score at the end only)
- * - Shuffle questions, filter by module, quick jump, and progress tracking
- * - Per-question notes field and optional timer
- * - Export your responses as CSV (answers not revealed)
- *
- * 🔒 Respecting your request: we do NOT reveal correct answers by default.
- *    There is no UI in this component that displays the answer key. If you
- *    want that later, ask and we can add a reveal toggle.
- */
-
 const MODULES = {
   INTRO: "Intro & Getting Started",
   PROJ: "Project, App, Views, URLs",
